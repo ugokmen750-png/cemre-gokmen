@@ -29,6 +29,7 @@ const ig = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="
 const aciklama = 'Voleybol antrenörü ve oyuncu Cemre Gökmen: Vega Atletik koordinatörü, U18 ve U15 başantrenörü, Kadınlar 2. Lig takımının 21 numarası. Ankara.';
 // İçerik değişince adres de değişsin, tarayıcı eski dosyayı göstermesin
 const surum = f => `${f}?v=${createHash('md5').update(fs.readFileSync(path.join(kok, 'src', f))).digest('hex').slice(0, 8)}`;
+const ogGorsel = `${url ? url + '/' : ''}img/og.jpg?v=${createHash('md5').update(fs.readFileSync(path.join(pub, 'img/og.jpg'))).digest('hex').slice(0, 8)}`;
 const yol = (x, m, stil = '') => `<span class="yol" data-x="${x}" data-m="${m}"${stil ? ` style="${stil}"` : ''}></span>`; // x: masaüstü, m: mobil (genişlik oranı)
 
 const html = `<!doctype html>
@@ -43,7 +44,12 @@ const html = `<!doctype html>
 <meta property="og:title" content="Cemre Gökmen, voleybol antrenörü ve oyuncu">
 <meta property="og:description" content="${aciklama}">
 <meta property="og:type" content="profile"><meta property="og:locale" content="tr_TR">
-<meta property="og:image" content="${url ? url + '/' : ''}img/og.jpg">
+<meta property="og:site_name" content="Cemre Gökmen">
+${url ? `<meta property="og:url" content="${url}/">` : ''}
+<meta property="og:image" content="${ogGorsel}">
+<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cemre Gökmen logosu ve sarı 21 numaralı formasıyla topa uzanan Cemre Gökmen">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${ogGorsel}">
 ${url ? `<link rel="canonical" href="${url}/">` : ''}
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
