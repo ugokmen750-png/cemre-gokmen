@@ -106,11 +106,18 @@ function yolCiz() {
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.height = H + 'px';
   const boyBuyuk = $('.son-logo .logo').getBoundingClientRect().width;
   const n = $$('.yol').map(p => { let r = p.getBoundingClientRect(), y = r.top + scrollY - y0, x = p.dataset.x ? W * (W < 900 ? p.dataset.m : p.dataset.x) : r.left + r.width / 2; return { x, y, el: p.dataset.ralli !== undefined ? p.parentElement : null }; });
-  let yolD = `M${n[0].x} ${n[0].y}`;
-  for (let i = 1; i < n.length; i++) { const a = n[i - 1], b = n[i], k = (b.y - a.y) * .5; yolD += `C${a.x} ${a.y + k} ${b.x} ${b.y - k} ${b.x} ${b.y}`; }
-  const soluk = $('.iz-soluk'), parlak = $('.iz-parlak'); soluk.setAttribute('d', yolD); parlak.setAttribute('d', yolD);
-  const L = parlak.getTotalLength(), adim = 10, tablo = []; for (let s = 0; s <= L; s += adim) { const p = parlak.getPointAtLength(s); tablo.push([p.y, p.x, s]); }
-  const uc = parlak.getPointAtLength(L); tablo.push([uc.y, uc.x, L]);
+  // Eğri formülle örneklenir: getPointAtLength uzun yolda saniyeler sürüp açılışı kilitliyordu
+  let yolD = `M${n[0].x} ${n[0].y}`, L = 0; const tablo = [[n[0].y, n[0].x, 0]];
+  for (let i = 1; i < n.length; i++) {
+    const a = n[i - 1], b = n[i], k = (b.y - a.y) * .5, ADIM = 48;
+    yolD += `C${a.x} ${a.y + k} ${b.x} ${b.y - k} ${b.x} ${b.y}`;
+    for (let j = 1; j <= ADIM; j++) {
+      const t = j / ADIM, u = 1 - t, p0 = u * u * u, p1 = 3 * u * u * t, p2 = 3 * u * t * t, p3 = t * t * t;
+      const x = (p0 + p1) * a.x + (p2 + p3) * b.x, y = p0 * a.y + p1 * (a.y + k) + p2 * (b.y - k) + p3 * b.y, o = tablo.at(-1);
+      L += Math.hypot(x - o[1], y - o[0]); tablo.push([y, x, L]);
+    }
+  }
+  const soluk = $('.iz-soluk'), parlak = $('.iz-parlak'); soluk.setAttribute('d', yolD); parlak.setAttribute('d', yolD); parlak.setAttribute('pathLength', L);
   parlak.style.strokeDasharray = L;
   const bul = y => { let lo = 0, hi = tablo.length - 1; if (y <= tablo[0][0]) return tablo[0]; if (y >= tablo[hi][0]) return tablo[hi]; while (hi - lo > 1) { const m = lo + hi >> 1; tablo[m][0] <= y ? lo = m : hi = m; } const [ya, xa, sa] = tablo[lo], [yb, xb, sb] = tablo[hi], t = (y - ya) / (yb - ya || 1); return [y, xa + (xb - xa) * t, sa + (sb - sa) * t]; };
   const hareketli = kokEl.classList.contains('hareket'), son = n.at(-1), ilk = n[0];
