@@ -1,5 +1,5 @@
 // İçeriğin tamamı burada. Değiştirdikten sonra: npm run build
-export const site = { url: '' }; // alan adı gelince doldur: canonical + og:image tam adres olur
+export const site = { url: 'https://ugokmen750-png.github.io/cemre-gokmen/' }; // alan adı değişirse burayı güncelle: canonical, og:image ve 404 bunu kullanır
 export const instagram = 'https://www.instagram.com/cemregokmenn/';
 export const kulup = { instagram: 'https://www.instagram.com/vegasporkulubu/', tel: '0544 418 22 12', telHref: '+905444182212' };
 

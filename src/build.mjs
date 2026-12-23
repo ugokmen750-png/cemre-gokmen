@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { imageSize } from './olcu.mjs';
 import * as d from './data.mjs';
@@ -26,6 +27,8 @@ const kal = m => `<li class="gelecek" data-t="${m.t}" data-rakip="${e(m.rakip)}"
 const oynanan = d.maclar.filter(m => m.v !== undefined), kalan = d.maclar.filter(m => m.v === undefined), ilk = kalan[0];
 const ig = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg>`;
 const aciklama = 'Voleybol antrenörü ve oyuncu Cemre Gökmen: Vega Atletik koordinatörü, U18 ve U15 başantrenörü, Kadınlar 2. Lig takımının 21 numarası. Ankara.';
+// İçerik değişince adres de değişsin, tarayıcı eski dosyayı göstermesin
+const surum = f => `${f}?v=${createHash('md5').update(fs.readFileSync(path.join(kok, 'src', f))).digest('hex').slice(0, 8)}`;
 const yol = (x, m, stil = '') => `<span class="yol" data-x="${x}" data-m="${m}"${stil ? ` style="${stil}"` : ''}></span>`; // x: masaüstü, m: mobil (genişlik oranı)
 
 const html = `<!doctype html>
@@ -44,9 +47,9 @@ const html = `<!doctype html>
 ${url ? `<link rel="canonical" href="${url}/">` : ''}
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="site.css">
-<script src="bas.js"></script>
-<script src="gsap.min.js" defer></script><script src="ScrollTrigger.min.js" defer></script><script src="site.js" defer></script>
+<link rel="stylesheet" href="${surum('site.css')}">
+<script src="${surum('bas.js')}"></script>
+<script src="gsap.min.js" defer></script><script src="ScrollTrigger.min.js" defer></script><script src="${surum('site.js')}" defer></script>
 </head>
 <body>
 <a class="atla" href="#icerik">İçeriğe geç</a>
@@ -135,5 +138,5 @@ fs.writeFileSync(path.join(pub, 'index.html'), html);
 for (const f of ['site.css', 'site.js', 'bas.js']) fs.copyFileSync(path.join(kok, 'src', f), path.join(pub, f));
 fs.writeFileSync(path.join(pub, 'favicon.svg'), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="44" fill="#4420a0"/><g transform="translate(22 22) scale(.78)" color="#fff">${isaret.replaceAll('var(--sari)', '#ffc81f').replaceAll('var(--mor)', '#4420a0')}</g></svg>`);
 fs.writeFileSync(path.join(pub, 'robots.txt'), 'User-agent: *\nAllow: /\n');
-fs.writeFileSync(path.join(pub, '404.html'), `<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Sayfa bulunamadı</title><link rel="stylesheet" href="site.css"><body class="kap dort">${logo()}<h1>Top dışarıda</h1><p>Aradığın sayfa burada yok.</p><a class="dugme" href="./">Ana sayfaya dön</a></body></html>`);
+fs.writeFileSync(path.join(pub, '404.html'), `<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Sayfa bulunamadı</title>${url ? `<base href="${url}/">` : ''}<link rel="stylesheet" href="site.css"><body class="kap dort">${logo()}<h1>Top dışarıda</h1><p>Aradığın sayfa burada yok.</p><a class="dugme" href="./">Ana sayfaya dön</a></body></html>`);
 console.log('tamam', (html.length / 1024).toFixed(1) + ' KB');
