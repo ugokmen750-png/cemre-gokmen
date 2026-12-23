@@ -1,0 +1,1 @@
+{ "name": "cemre-gokmen-site", "private": true, "type": "module", "scripts": { "build": "node src/build.mjs", "start": "node serve.mjs" } }
